@@ -1,25 +1,62 @@
 name: Supabase despierto
 
-# El plan gratis de Supabase pausa el proyecto tras 7 días sin actividad. Una llamada diaria lo mantiene activo.
+# El plan gratis de Supabase pausa el proyecto si en 7 días no ve "suficiente actividad de base de datos".
+# Un ping diario a `select 1` no alcanzó (se pausó el 2026-12-08), así que:
+#   1. corre cada 4 horas y consulta una tabla real, no solo ping();
+#   2. si igual lo encuentra pausado, lo restaura solo por la Management API (secreto SUPABASE_ACCESS_TOKEN).
 on:
   schedule:
-    - cron: "17 9 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions: {}
+
+env:
+  REF: rwxxnjtibvjmoahzkbii
+  # Clave PÚBLICA (publishable) de Supabase, hecha para estar a la vista: no es un secreto.
+  # Solo puede ejecutar public.ping(); las tablas tienen RLS sin políticas y devuelven vacío.
+  APIKEY: sb_publishable_5BswyCZVoxg9bMigEiKW4w_RWmxvwMH
 
 jobs:
   ping:
     # Solo en este repo: el archivo también llega al fork.
     if: github.repository == 'felipucho/punto-entrena'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      # La apikey es la clave PÚBLICA (publishable) de Supabase, hecha para estar a la vista: no es un secreto.
-      # Solo puede ejecutar public.ping() (devuelve 1); las tablas tienen RLS sin políticas y no puede leerlas.
       - name: Ping a Supabase
+        id: ping
+        continue-on-error: true
         run: |
-          curl -fsS -X POST "https://rwxxnjtibvjmoahzkbii.supabase.co/rest/v1/rpc/ping" \
-            -H "apikey: sb_publishable_5BswyCZVoxg9bMigEiKW4w_RWmxvwMH" \
-            -H "Content-Type: application/json" \
-            -d '{}'
+          base="https://$REF.supabase.co/rest/v1"
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 10 -X POST "$base/rpc/ping" \
+            -H "apikey: $APIKEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          # Consulta real sobre una tabla del usuario: cuenta como actividad aunque RLS devuelva vacío.
+          curl -sS -o /dev/null -w "usuarios: HTTP %{http_code}\n" "$base/usuarios?select=*&limit=1" -H "apikey: $APIKEY"
+
+      - name: Restaurar si está pausado
+        if: steps.ping.outcome == 'failure'
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Supabase no responde y falta el secreto SUPABASE_ACCESS_TOKEN para restaurarlo solo."
+            exit 1
+          fi
+          api="https://api.supabase.com/v1/projects/$REF"
+          status=$(curl -fsS "$api" -H "Authorization: Bearer $TOKEN" | jq -r .status)
+          echo "Estado: $status"
+          case "$status" in
+            INACTIVE)
+              curl -fsS -X POST "$api/restore" -H "Authorization: Bearer $TOKEN"
+              echo "::warning::Supabase estaba pausado: se pidió la restauración."
+              ;;
+            ACTIVE_HEALTHY|COMING_UP|RESTORING|RESTARTING)
+              echo "::warning::El ping falló pero el proyecto está $status."
+              ;;
+            *)
+              echo "::error::Estado inesperado: $status"
+              exit 1
+              ;;
+          esac
