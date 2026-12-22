@@ -644,6 +644,17 @@
     }
   }
 
+  /* De 1024 a 1279 px la fila queda justa (los siete links, Contacto y el ingreso al panel): menos aire entre links. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .nav-enlace {
+      padding-inline: 0.3125rem;
+    }
+
+    .nav-enlace::after {
+      inset-inline: 0.3125rem;
+    }
+  }
+
   @media (forced-colors: active) {
     .pestana[aria-selected="true"],
     .nav-enlace[aria-current="page"] {

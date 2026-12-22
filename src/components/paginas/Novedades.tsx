@@ -15,8 +15,8 @@ export default async function Novedades({ c }: { c: typeof contenido }) {
         <p className="mt-section">{c.vacio}</p>
       ) : (
         <div className="mt-section grid max-w-[65ch] gap-10">
-          {lista.map((n) => (
-            <ArticuloNovedad key={`${n.fecha}-${n.titulo}`} {...n} />
+          {lista.map((n, i) => (
+            <ArticuloNovedad key={`${n.fecha}-${n.titulo}`} {...n} primera={i === 0} />
           ))}
         </div>
       )}

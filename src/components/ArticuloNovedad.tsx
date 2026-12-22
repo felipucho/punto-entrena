@@ -38,10 +38,14 @@ type Props = {
   tamano?: TamanoFoto;
   /** La foto es una URL cualquiera (la del panel, un blob:): se dibuja con <img> en vez de next/image. */
   sinOptimizar?: boolean;
+  /** La de arriba de la lista: su foto es lo más grande de la primera pantalla, así que no espera al scroll. */
+  primera?: boolean;
 };
 
 /** La foto a color y entera, sin recorte. El marco se ajusta a la foto en vez de ocupar toda la columna. */
-function MarcoFoto({ foto, alt, tamano, sinOptimizar }: { foto: FotoNovedad; alt: string; tamano: TamanoFoto; sinOptimizar: boolean }) {
+type PropsFoto = { foto: FotoNovedad; alt: string; tamano: TamanoFoto; sinOptimizar: boolean; primera: boolean };
+
+function MarcoFoto({ foto, alt, tamano, sinOptimizar, primera }: PropsFoto) {
   const clases = "h-auto w-full rounded-[calc(var(--radius)-1px)]";
   return (
     <figure className={`${ANCHO[tamano]} relative max-w-[calc(100%-1.25rem)] rounded-card border border-border-fuerte bg-surface p-[8px]`}>
@@ -51,18 +55,27 @@ function MarcoFoto({ foto, alt, tamano, sinOptimizar }: { foto: FotoNovedad; alt
         // eslint-disable-next-line @next/next/no-img-element -- blob: del panel; next/image no lo optimiza
         <img src={foto.src} alt={alt} width={foto.ancho || undefined} height={foto.alto || undefined} className={clases} />
       ) : (
-        <Image src={foto.src} alt={alt} width={foto.ancho} height={foto.alto} sizes={SIZES[tamano]} className={clases} />
+        <Image
+          src={foto.src}
+          alt={alt}
+          width={foto.ancho}
+          height={foto.alto}
+          sizes={SIZES[tamano]}
+          className={clases}
+          loading={primera ? "eager" : "lazy"}
+          fetchPriority={primera ? "high" : "auto"}
+        />
       )}
     </figure>
   );
 }
 
-export default function ArticuloNovedad({ fecha, titulo, texto, foto, tamano = "mediana", sinOptimizar = false }: Props) {
+export default function ArticuloNovedad({ fecha, titulo, texto, foto, tamano = "mediana", sinOptimizar = false, primera = false }: Props) {
   return (
     <article className="@container grid min-w-0 gap-4 border-t border-border pt-8 wrap-anywhere">
       {fecha && <time dateTime={fecha.slice(0, 10)} className="rotulo">{formatearFecha(fecha)}</time>}
       {titulo.trim() !== "" && <h2>{titulo}</h2>}
-      {foto !== undefined && <MarcoFoto foto={foto} alt={titulo} tamano={tamano} sinOptimizar={sinOptimizar} />}
+      {foto !== undefined && <MarcoFoto foto={foto} alt={titulo} tamano={tamano} sinOptimizar={sinOptimizar} primera={primera} />}
       {texto.split(/\n\s*\n/).map((parrafo, i) => (
         <p key={i} className="whitespace-pre-line">
           {parrafo.trim()}

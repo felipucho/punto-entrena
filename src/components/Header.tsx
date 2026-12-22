@@ -4,7 +4,7 @@ import Isotipo from "@/components/Isotipo";
 import MenuMobile from "@/components/MenuMobile";
 import { negocio } from "@/data/site";
 import { nombreCorto } from "@/lib/formato";
-import { enlaceContacto, navegacion } from "@/lib/rutas";
+import { enlaceContacto, enlaceIngreso, navegacion } from "@/lib/rutas";
 
 /** "Entrenamiento y Salud": lo que sigue al nombre corto, en la bajada del logo. */
 const bajada = negocio.nombre.slice(nombreCorto.length).trim();
@@ -27,7 +27,7 @@ export default function Header() {
           </span>
         </Link>
         <nav aria-label="Principal">
-          <MenuMobile enlaces={navegacion} destacado={enlaceContacto} />
+          <MenuMobile enlaces={navegacion} destacado={enlaceContacto} ingreso={enlaceIngreso()} />
           {/*
            * Sin JavaScript el botón "Menú" no abre nada: se oculta y la lista queda a la vista, en fila y con salto de
            * renglón. Con !important le gana al display: none de la utilidad hidden. Tampoco queda fija: con la lista en

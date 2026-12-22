@@ -8,6 +8,8 @@ import type { Enlace } from "@/lib/rutas";
 type Props = {
   enlaces: readonly Enlace[];
   destacado: Enlace;
+  /** Link externo al panel; null si no está configurado. */
+  ingreso: Enlace | null;
 };
 
 const ID_MENU = "menu-principal";
@@ -17,12 +19,21 @@ function esActivo(ruta: string, href: string) {
   return ruta === href;
 }
 
+function IconoIngreso() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 shrink-0 xl:hidden">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
+
 /**
  * Lista de la nav principal. Desde 1024 px se ve en línea (antes no entra en una fila); en pantallas
  * más chicas se reemplaza por un botón "Menú" que la despliega. Es cliente porque necesita la ruta (aria-current) y el estado abierto.
  * Los links igual vienen en el HTML estático.
  */
-export default function MenuMobile({ enlaces, destacado }: Props) {
+export default function MenuMobile({ enlaces, destacado, ingreso }: Props) {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
   const [rutaAnterior, setRutaAnterior] = useState(ruta);
@@ -115,6 +126,16 @@ export default function MenuMobile({ enlaces, destacado }: Props) {
             {destacado.label}
           </Link>
         </li>
+        {ingreso && (
+          <li className="mt-2 lg:mt-0">
+            {/* <a> y no Link: es otra aplicación. Secundario: texto sin relleno, para no competir con Contacto. */}
+            {/* En la fila de escritorio no entran ícono y texto: hasta 1279 px queda el ícono; desde 1280, el texto. */}
+            <a href={ingreso.href} onClick={cerrar} title={ingreso.label} className="nav-enlace justify-center border-b-0 whitespace-nowrap lg:max-xl:min-w-11 xl:px-1">
+              <IconoIngreso />
+              <span className="lg:max-xl:sr-only">{ingreso.label}</span>
+            </a>
+          </li>
+        )}
       </ul>
     </>
   );
