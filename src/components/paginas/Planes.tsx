@@ -1,6 +1,7 @@
 import type contenido from "@content/paginas/planes.json";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
-import { claseSuelta, incluyenTodosLosPlanes, negocio, planes } from "@/data/site";
+import { incluyenTodosLosPlanes, negocio } from "@/data/site";
+import { tarifas } from "@/lib/datos";
 import { textoDescuentoFamiliar } from "@/lib/faq";
 import { formatearPrecio, minusculaInicial, numeroEnPalabras, precioPorClase } from "@/lib/formato";
 import { diasDeApertura } from "@/lib/horarios";
@@ -13,28 +14,29 @@ function textoClases(cantidad: number): string {
 
 const diasHabiles = diasDeApertura();
 
-const pase = paseLibre();
-const nombrePase = pase.nombre.toLowerCase();
-const dosVeces = planPorId("2-veces");
-const nombreSuelta = claseSuelta.nombre.toLowerCase();
-
-// Comparaciones de la tabla: cada afirmación se muestra solo si el cálculo la confirma.
-const precioClasePase = precioPorClase(pase);
-/** Cuántas clases del pase libre entran en el precio de una clase suelta. */
-const clasesPasePorSuelta = Math.floor(claseSuelta.precio / precioClasePase);
-
-const lecturaTabla: string[] = [];
-if (clasesPasePorSuelta >= 2) {
-  lecturaTabla.push(
-    `Con el ${nombrePase}, cada día te sale ${formatearPrecio(precioClasePase)}. Por lo que pagás un ${nombreSuelta}, venís ${numeroEnPalabras(clasesPasePorSuelta)} veces.`,
-  );
-}
-
 /**
  * /planes. Los textos fijos salen de content/paginas/planes.json.
  * Precios, nombres de planes, la tabla y los consejos que nombran planes salen de src/data/site.ts y src/lib.
  */
-export default function Planes({ c }: { c: typeof contenido }) {
+export default async function Planes({ c }: { c: typeof contenido }) {
+  const { planes, claseSuelta } = await tarifas();
+  const pase = paseLibre(planes);
+  const nombrePase = pase.nombre.toLowerCase();
+  const dosVeces = planPorId("2-veces", planes);
+  const nombreSuelta = claseSuelta.nombre.toLowerCase();
+
+  // Comparaciones de la tabla: cada afirmación se muestra solo si el cálculo la confirma.
+  const precioClasePase = precioPorClase(pase);
+  /** Cuántas clases del pase libre entran en el precio de una clase suelta. */
+  const clasesPasePorSuelta = Math.floor(claseSuelta.precio / precioClasePase);
+
+  const lecturaTabla: string[] = [];
+  if (clasesPasePorSuelta >= 2) {
+    lecturaTabla.push(
+      `Con el ${nombrePase}, cada día te sale ${formatearPrecio(precioClasePase)}. Por lo que pagás un ${nombreSuelta}, venís ${numeroEnPalabras(clasesPasePorSuelta)} veces.`,
+    );
+  }
+
   return (
     <>
       <div className="contenedor pt-section">

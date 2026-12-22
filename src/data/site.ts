@@ -126,13 +126,25 @@ export const negocio: Negocio = {
   mensajeWhatsappFaq: "Hola, estoy por empezar y me quedó una duda.",
 };
 
-export const planes: readonly Plan[] = [
-  { id: "1-vez", nombre: "1 vez por semana", clasesPorMes: 4, precio: precios.unaVez },
-  { id: "2-veces", nombre: "2 veces por semana", clasesPorMes: 8, precio: precios.dosVeces },
-  { id: "3-veces", nombre: "3 veces por semana", clasesPorMes: 12, precio: precios.tresVeces },
-  { id: "pase-libre", nombre: "Pase libre", clasesPorMes: 20, precio: precios.paseLibre },
-];
-export const claseSuelta = { nombre: "Día" as const, precio: precios.dia };
+export type Precios = { unaVez: number; dosVeces: number; tresVeces: number; paseLibre: number; dia: number };
+export type Tarifas = { planes: readonly Plan[]; claseSuelta: { nombre: "Día"; precio: number } };
+
+/** Los planes y el día suelto con estos precios. */
+export function tarifasDe(p: Precios): Tarifas {
+  return {
+    planes: [
+      { id: "1-vez", nombre: "1 vez por semana", clasesPorMes: 4, precio: p.unaVez },
+      { id: "2-veces", nombre: "2 veces por semana", clasesPorMes: 8, precio: p.dosVeces },
+      { id: "3-veces", nombre: "3 veces por semana", clasesPorMes: 12, precio: p.tresVeces },
+      { id: "pase-libre", nombre: "Pase libre", clasesPorMes: 20, precio: p.paseLibre },
+    ],
+    claseSuelta: { nombre: "Día", precio: p.dia },
+  };
+}
+
+// Los precios de content/precios.json: el respaldo cuando no hay panel (ver src/lib/datos.ts). Para mostrar precios
+// se usa tarifas(), no estas dos constantes.
+export const { planes, claseSuelta } = tarifasDe(precios);
 export const incluyenTodosLosPlanes =
   "Con cualquier plan usás las dos plantas y tenés tu planilla, que los profes van ajustando.";
 // Brief "¿Cuál me conviene?": si arrancás de cero, con 2 veces por semana ya ves cambios;

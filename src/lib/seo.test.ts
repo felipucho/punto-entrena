@@ -42,7 +42,7 @@ describe("redesActivas", () => {
 });
 
 describe("jsonLdGimnasio", () => {
-  const datos = jsonLdGimnasio();
+  const datos = jsonLdGimnasio({ planes, claseSuelta });
 
   it("apunta hasMap a la misma URL que el botón de contacto", () => {
     expect(datos.hasMap).toBe(urlMapa());
@@ -101,7 +101,7 @@ describe("jsonLdGimnasio", () => {
     const ficha = negocio.mapa;
     try {
       if (ficha) negocio.mapa = { ...ficha, nombre: negocio.nombre };
-      expect(jsonLdGimnasio()).not.toHaveProperty("alternateName");
+      expect(jsonLdGimnasio({ planes, claseSuelta })).not.toHaveProperty("alternateName");
     } finally {
       negocio.mapa = ficha;
     }

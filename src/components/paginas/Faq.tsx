@@ -1,6 +1,7 @@
 import type contenido from "@content/paginas/faq.json";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { comoFunciona, negocio, queLlevar } from "@/data/site";
+import { tarifas } from "@/lib/datos";
 import { preguntasResueltas } from "@/lib/faq";
 
 /** Nombre compartido de los <details>: el navegador deja una sola duda abierta por vez. */
@@ -11,7 +12,9 @@ const GRUPO_DUDAS = "dudas";
  * Los pasos, lo que hay que llevar y las preguntas siguen en src/data/site.ts y src/lib/faq.ts: las preguntas
  * también arman el JSON-LD, que se renderiza en la página (servidor).
  */
-export default function Faq({ c }: { c: typeof contenido }) {
+export default async function Faq({ c }: { c: typeof contenido }) {
+  const preguntas = preguntasResueltas(await tarifas());
+
   return (
     <>
       <div className="contenedor pt-section">
@@ -57,7 +60,7 @@ export default function Faq({ c }: { c: typeof contenido }) {
              * Sin h3 dentro del summary: el summary es un botón y un encabezado ahí adentro se anuncia mal.
              */}
             <div className="divide-y divide-border border-y border-border">
-              {preguntasResueltas().map(({ pregunta, respuesta }, indice) => (
+              {preguntas.map(({ pregunta, respuesta }, indice) => (
                 <details key={pregunta} name={GRUPO_DUDAS} open={indice === 0} className="acordeon group">
                   <summary className="group/pregunta flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
                     <span>{pregunta}</span>

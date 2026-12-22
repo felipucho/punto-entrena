@@ -7,6 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import VolverArriba from "@/components/VolverArriba";
 import WhatsAppFlotante from "@/components/WhatsAppFlotante";
 import { negocio } from "@/data/site";
+import { tarifas } from "@/lib/datos";
 import { jsonLdGimnasio, jsonLdSitio, plantillaTitulo, siteUrl, tituloInicio } from "@/lib/seo";
 import "../globals.css";
 
@@ -49,7 +50,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-AR" className={`${anton.variable} ${roboto.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -66,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <VolverArriba />
           <WhatsAppFlotante />
         </aside>
-        <JsonLd datos={jsonLdGimnasio()} />
+        <JsonLd datos={jsonLdGimnasio(await tarifas())} />
         <JsonLd datos={jsonLdSitio()} />
         <Analytics />
       </body>

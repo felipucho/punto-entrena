@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { claseSuelta, negocio, planes, type Profe, profes } from "@/data/site";
+import { negocio, type Profe, profes, type Tarifas } from "@/data/site";
 import { preguntasResueltas } from "@/lib/faq";
 import { formatearPrecio, telefonoInternacional, urlMapa } from "@/lib/formato";
 import { gruposDeDias, type Dia } from "@/lib/horarios";
@@ -87,13 +87,13 @@ function horariosSchema() {
 export const idGimnasio = `${siteUrl}/#gimnasio`;
 
 /** Rango de precios, de la opción más barata (el día) al plan más caro: "$ 15.000 - $ 60.000". */
-function rangoDePrecios(): string {
+function rangoDePrecios({ planes, claseSuelta }: Tarifas): string {
   const precios = [claseSuelta.precio, ...planes.map((plan) => plan.precio)];
   return `${formatearPrecio(Math.min(...precios))} - ${formatearPrecio(Math.max(...precios))}`;
 }
 
 /** Los planes por mes y el día suelto, como ofertas con precio en pesos. unitCode: MON = mes, DAY = día (UN/CEFACT). */
-function catalogoDePlanes() {
+function catalogoDePlanes({ planes, claseSuelta }: Tarifas) {
   const oferta = (nombre: string, precio: number, unitCode: "MON" | "DAY") => ({
     "@type": "Offer",
     name: nombre,
@@ -112,7 +112,7 @@ function catalogoDePlanes() {
 }
 
 /** JSON-LD ExerciseGym del layout. */
-export function jsonLdGimnasio() {
+export function jsonLdGimnasio(tarifas: Tarifas) {
   const redes = Object.values(negocio.redes).filter((url): url is string => url !== null);
   // Nombre de la ficha de Google Maps, si se escribe distinto: ayuda a unir las dos como el mismo negocio.
   const nombreEnMaps = negocio.mapa?.nombre;
@@ -139,9 +139,9 @@ export function jsonLdGimnasio() {
       : {}),
     areaServed: { "@type": "City", name: negocio.direccion.localidad },
     openingHoursSpecification: horariosSchema(),
-    priceRange: rangoDePrecios(),
+    priceRange: rangoDePrecios(tarifas),
     currenciesAccepted: "ARS",
-    hasOfferCatalog: catalogoDePlanes(),
+    hasOfferCatalog: catalogoDePlanes(tarifas),
     ...(redes.length > 0 ? { sameAs: redes } : {}),
     // TODO: agregar "logo" cuando esté el vector original del logo.
   };
@@ -205,11 +205,11 @@ export function jsonLdMigas(ruta: Exclude<Ruta, "/">) {
 }
 
 /** JSON-LD FAQPage de /faq, con las respuestas ya interpoladas. */
-export function jsonLdFaq() {
+export function jsonLdFaq(tarifas: Tarifas) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: preguntasResueltas().map(({ pregunta, respuesta }) => ({
+    mainEntity: preguntasResueltas(tarifas).map(({ pregunta, respuesta }) => ({
       "@type": "Question",
       name: pregunta,
       acceptedAnswer: { "@type": "Answer", text: respuesta },

@@ -6,19 +6,20 @@ import Inicio from "@/components/paginas/Inicio";
 import { negocio, plantas, profes } from "@/data/site";
 import { formatearPrecio, minusculaInicial, precioPorClase } from "@/lib/formato";
 import { paseLibre } from "@/lib/planes";
+import { tarifas } from "@/lib/datos";
 import { metadataDePagina, tituloInicio } from "@/lib/seo";
 
 const { localidad, provincia } = negocio.direccion;
 
-const plan = paseLibre();
-const nombrePaseLibre = minusculaInicial(plan.nombre);
-
-export const metadata = metadataDePagina({
-  titulo: tituloInicio,
-  descripcion: `Gimnasio de musculación y funcional en ${localidad}, ${provincia}. Los profes te arman tu planilla. Con el ${nombrePaseLibre}, cada día sale ${formatearPrecio(precioPorClase(plan))}.`,
-  ruta: "/",
-  absoluto: true,
-});
+export async function generateMetadata() {
+  const plan = paseLibre((await tarifas()).planes);
+  return metadataDePagina({
+    titulo: tituloInicio,
+    descripcion: `Gimnasio de musculación y funcional en ${localidad}, ${provincia}. Los profes te arman tu planilla. Con el ${minusculaInicial(plan.nombre)}, cada día sale ${formatearPrecio(precioPorClase(plan))}.`,
+    ruta: "/",
+    absoluto: true,
+  });
+}
 
 /** El video del hero se muestra solo cuando están subidos los cuatro archivos a public/video/ (specs en HeroVideo.tsx). */
 const hayVideo = ["1080", "720"].every((calidad) =>

@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { urlPanel } from "./src/lib/rutas";
+
+/** Las fotos de las novedades salen del panel, si está configurado: se permite solo su host y esa ruta. */
+const panel = urlPanel() ? new URL(`${urlPanel()}/api/publico/fotos/`) : null;
 
 /** Headers de seguridad básicos para todas las rutas. HSTS lo agrega Vercel. */
 const headersDeSeguridad = [
@@ -33,6 +37,21 @@ const nextConfig: NextConfig = {
     // saltar la caché cuando se reemplaza una foto con el mismo nombre (el panel la guarda siempre como foto.webp),
     // así que ahí se permite cualquier query. El resto del sitio sigue sin query string.
     localPatterns: [{ pathname: "/fotos/novedades/**" }, { pathname: "/**", search: "" }],
+    ...(panel
+      ? {
+          remotePatterns: [
+            {
+              protocol: panel.protocol === "https:" ? ("https" as const) : ("http" as const),
+              hostname: panel.hostname,
+              port: panel.port,
+              pathname: `${panel.pathname}**`,
+              search: "",
+            },
+          ],
+          // Next no optimiza imágenes de la propia máquina salvo que se pida: solo para probar contra un panel local.
+          dangerouslyAllowLocalIP: ["localhost", "127.0.0.1", "[::1]"].includes(panel.hostname),
+        }
+      : {}),
   },
   // El CSS va en un <style> dentro del HTML en vez de un <link>, así la primera visita pinta sin esperar otro
   // request bloqueante. El CSS de Tailwind del sitio pesa ~15 KB comprimido. La contra es que no se cachea

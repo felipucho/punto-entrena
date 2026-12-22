@@ -17,12 +17,10 @@ import {
 } from "@/lib/formato";
 import { horarioGeneral, horarioGeneralCorto } from "@/lib/horarios";
 import { paseLibre } from "@/lib/planes";
+import { tarifas as leerTarifas } from "@/lib/datos";
 import type { Ruta } from "@/lib/rutas";
 
 const { localidad } = negocio.direccion;
-
-const plan = paseLibre();
-const nombrePaseLibre = minusculaInicial(plan.nombre);
 
 /** Los datos del bloque amarillo. Los que empiezan con un número van grandes, como el numeral de las placas. */
 const datosRapidos = [
@@ -36,7 +34,7 @@ const datosRapidos = [
  * La home. Los textos fijos salen de content/paginas/inicio.json.
  * Lo que sale de src/data/site.ts o se calcula (plantas, profes, precios, horarios) sigue en el código.
  */
-export default function Inicio({
+export default async function Inicio({
   c,
   fotos,
   hayVideo,
@@ -47,6 +45,8 @@ export default function Inicio({
   /** Si public/video/ ya tiene el video del hero. Se resuelve en el servidor. */
   hayVideo: boolean;
 }) {
+  const plan = paseLibre((await leerTarifas()).planes);
+  const nombrePaseLibre = minusculaInicial(plan.nombre);
   const t = c.tarjetas;
 
   const comoEsEntrenar: {

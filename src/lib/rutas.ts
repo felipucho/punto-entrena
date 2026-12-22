@@ -14,14 +14,19 @@ export const navegacion: readonly Enlace[] = [
 export const enlaceContacto: Enlace = { href: "/contacto", label: "Contacto" };
 
 /**
- * Acceso al panel de socios y profes, que es otra aplicación en otro dominio (no confundir con /panel, el de este
- * sitio). Sale de NEXT_PUBLIC_PANEL_URL, que queda fija al compilar. Sin una URL http(s) válida devuelve null y el
- * link no se dibuja: el sitio nunca publica un enlace roto.
+ * URL base del panel de socios y profes, que es otra aplicación en otro dominio (no confundir con /panel, el de este
+ * sitio), sin barra final. Sale de NEXT_PUBLIC_PANEL_URL, que queda fija al compilar; null si no es http(s) válida.
  */
-export function enlaceIngreso(base: string | undefined = process.env.NEXT_PUBLIC_PANEL_URL): Enlace | null {
+export function urlPanel(base: string | undefined = process.env.NEXT_PUBLIC_PANEL_URL): string | null {
   const url = URL.parse(base?.trim() ?? "");
   if (!url || (url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) return null;
-  return { href: `${url.origin}${url.pathname.replace(/\/+$/, "")}/login`, label: "Iniciar sesión" };
+  return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+}
+
+/** Acceso al panel. Sin URL el link no se dibuja: el sitio nunca publica un enlace roto. */
+export function enlaceIngreso(base?: string): Enlace | null {
+  const panel = urlPanel(base);
+  return panel ? { href: `${panel}/login`, label: "Iniciar sesión" } : null;
 }
 
 /** Las 11 rutas del sitio, para el sitemap. */

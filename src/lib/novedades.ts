@@ -1,3 +1,4 @@
+import { novedadesDelPanel } from "./datos";
 import { estaPublicada } from "./novedades-fechas";
 import type { Novedad } from "./novedades-datos.mjs";
 
@@ -20,11 +21,16 @@ export function publicadas<T extends { fecha: string }>(lista: readonly T[], aho
  * Las novedades ya publicadas, la más reciente primero. Las que están en cola no salen de acá: ni su texto ni su foto
  * llegan al HTML.
  *
+ * Con el panel configurado vienen de su API, que ya manda solo las publicadas; si falla, de content/.
+ *
  * En producción lee src/data/novedades.generada.json (lo arma scripts/generar-novedades.mjs en el build, con el tamaño
  * de cada foto) y queda dentro de la función que regenera la página en Vercel. En desarrollo lee content/novedades/
  * en el momento, así lo que se guarda en el panel local aparece al recargar.
  */
 export async function novedades(ahora: number = Date.now()): Promise<Novedad[]> {
+  const delPanel = await novedadesDelPanel();
+  if (delPanel) return delPanel;
+
   const todas: Novedad[] =
     process.env.NODE_ENV === "development"
       ? await (await import("./novedades-datos.mjs")).armarNovedades()
