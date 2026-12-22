@@ -1,4 +1,4 @@
-// Fechas de las novedades. Módulo aparte, sin dependencias de node: lo usan también el panel y su vista previa (navegador).
+// Fechas de las novedades. Módulo aparte, sin dependencias de node.
 
 /** Argentina no tiene horario de verano desde 2009: America/Argentina/Cordoba es siempre UTC-3. */
 const HORAS_DE_DIFERENCIA_ARGENTINA = 3;

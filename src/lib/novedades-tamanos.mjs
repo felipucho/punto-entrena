@@ -1,4 +1,4 @@
-// Tamaños de la foto de una novedad. Módulo suelto, sin dependencias de node: lo importan el sitio, el panel y los scripts.
+// Tamaños de la foto de una novedad. Módulo suelto, sin dependencias de node: lo importan el sitio y los scripts.
 
 /**
  * @typedef {"chica" | "mediana" | "grande"} TamanoFoto

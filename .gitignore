@@ -45,5 +45,3 @@ next-env.d.ts
 
 # generado por scripts/generar-novedades.mjs en cada build
 /src/data/novedades.generada.json
-
-

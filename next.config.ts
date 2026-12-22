@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
     // anterior hasta que venza; si es urgente, se purga desde el panel de Vercel.
     minimumCacheTTL: 2678400,
     // Una vez definido, localPatterns restringe todas las imágenes locales. Las de /novedades llevan ?v=<hash> para
-    // saltar la caché cuando se reemplaza una foto con el mismo nombre (el panel la guarda siempre como foto.webp),
+    // saltar la caché cuando se reemplaza una foto de content/ con el mismo nombre (foto.webp),
     // así que ahí se permite cualquier query. El resto del sitio sigue sin query string.
     localPatterns: [{ pathname: "/fotos/novedades/**" }, { pathname: "/**", search: "" }],
     ...(panel
