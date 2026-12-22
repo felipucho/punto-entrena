@@ -69,7 +69,13 @@ const nextConfig: NextConfig = {
   // El alias de producción de Vercel servía el sitio entero con 200: un duplicado indexable. Los deploys de preview
   // tienen otro host y no los toca. El redirect de www se configura en Vercel → Domains (308), no acá.
   async redirects() {
+    // El panel viejo vivía en /panel: quien lo tenga guardado cae en la sección equivalente del panel nuevo, que pide
+    // ingreso si hace falta. Temporal, para que el navegador no lo recuerde si la dirección del panel cambia.
+    const panelViejo = urlPanel()
+      ? [{ source: "/panel/:path*", destination: `${urlPanel()}/pagina_web`, permanent: false }]
+      : [];
     return [
+      ...panelViejo,
       {
         source: "/:path*",
         has: [{ type: "host", value: "punto-entrena.vercel.app" }],

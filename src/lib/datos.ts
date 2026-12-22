@@ -5,19 +5,26 @@ import { TAMANOS_FOTO } from "./novedades-tamanos.mjs";
 import { urlPanel } from "./rutas";
 
 /*
- * Precios y novedades desde la API pública del panel (NEXT_PUBLIC_PANEL_URL). Sin la variable, o ante cualquier
- * respuesta que no sea un 200 con JSON válido, salen de content/, así el sitio compila y se ve aunque el panel no
- * esté. Solo se usa desde el servidor: la API no tiene CORS.
+ * Precios y novedades desde la API pública del panel (NEXT_PUBLIC_PANEL_URL). Sin la variable salen de content/.
+ * Con ella, cualquier respuesta que no sea un 200 con datos válidos es un error:
+ *  - al regenerar una página ya publicada se deja propagar, y Next sigue sirviendo la última buena (nunca se
+ *    reemplazan los precios vigentes por los de content/, que pueden ser viejos);
+ *  - al compilar (y en `next dev`) todavía no hay nada bueno que conservar: sale content/, así el build no depende
+ *    de que el panel esté arriba.
+ * Solo se usa desde el servidor: la API no tiene CORS.
  */
 
 /** Cada cuánto se vuelve a preguntar (el panel manda max-age=60) y cuánto se espera la respuesta. */
 const REVALIDAR_S = 60;
 const ESPERA_MS = 5000;
 
-/** El cuerpo del 200, o undefined si no hay panel configurado o la respuesta no sirve. */
-async function pedir(ruta: string): Promise<unknown> {
+/** Sitio ya compilado y sirviendo: hay una página anterior que conservar. */
+const regenerando = () => process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+
+/** Los datos de la ruta ya validados por `leer`, o null si corresponde usar content/. */
+async function pedir<T>(ruta: string, leer: (cuerpo: unknown, base: string) => T | null): Promise<T | null> {
   const base = urlPanel();
-  if (!base) return undefined;
+  if (!base) return null;
   try {
     const respuesta = await fetch(`${base}${ruta}`, {
       // Una ruta que el panel no conoce redirige a su login: se trata como error, no se sigue.
@@ -27,10 +34,14 @@ async function pedir(ruta: string): Promise<unknown> {
     });
     if (respuesta.status !== 200) throw new Error(`respondió ${respuesta.status}`);
     if (!respuesta.headers.get("content-type")?.includes("application/json")) throw new Error("no respondió JSON");
-    return await respuesta.json();
+    const datos = leer(await respuesta.json(), base);
+    if (datos === null) throw new Error("datos inválidos");
+    return datos;
   } catch (error) {
-    console.warn(`[panel] ${ruta}: ${error instanceof Error ? error.message : error}; se usa content/`);
-    return undefined;
+    const motivo = `[panel] ${ruta}: ${error instanceof Error ? error.message : error}`;
+    if (regenerando()) throw new Error(motivo, { cause: error });
+    console.warn(`${motivo}; se usa content/`);
+    return null;
   }
 }
 
@@ -48,14 +59,8 @@ export function leerPrecios(datos: unknown): Precios | null {
 
 /** Planes y día suelto con el precio vigente. cache() evita repetir el cálculo dentro de un mismo render. */
 export const tarifas = cache(async (): Promise<Tarifas> => {
-  const datos = await pedir("/api/publico/precios");
-  if (datos === undefined) return { planes, claseSuelta };
-  const precios = leerPrecios(datos);
-  if (!precios) {
-    console.warn("[panel] precios inválidos; se usa content/");
-    return { planes, claseSuelta };
-  }
-  return tarifasDe(precios);
+  const precios = await pedir("/api/publico/precios", leerPrecios);
+  return precios ? tarifasDe(precios) : { planes, claseSuelta };
 });
 
 function leerNovedad(dato: unknown, base: string): Novedad | null {
@@ -71,15 +76,14 @@ function leerNovedad(dato: unknown, base: string): Novedad | null {
   return { titulo, fecha, texto, tamano: medida, ...(conFoto ? { foto: { src: `${base}${foto}`, ancho, alto } } : {}) };
 }
 
+/** La lista entera, o null si algo en ella no sirve. */
+function leerNovedades(cuerpo: unknown, base: string): Novedad[] | null {
+  if (!Array.isArray(cuerpo)) return null;
+  const lista = cuerpo.map((dato) => leerNovedad(dato, base));
+  return lista.includes(null) ? null : (lista as Novedad[]);
+}
+
 /** Las novedades publicadas según el panel, en su orden; null = usar content/. Un [] del panel es "no hay ninguna". */
-export async function novedadesDelPanel(): Promise<Novedad[] | null> {
-  const base = urlPanel();
-  const datos = await pedir("/api/publico/novedades");
-  if (!base || datos === undefined) return null;
-  const lista = Array.isArray(datos) ? datos.map((dato) => leerNovedad(dato, base)) : null;
-  if (!lista || lista.includes(null)) {
-    console.warn("[panel] novedades inválidas; se usa content/");
-    return null;
-  }
-  return lista as Novedad[];
+export function novedadesDelPanel(): Promise<Novedad[] | null> {
+  return pedir("/api/publico/novedades", leerNovedades);
 }
