@@ -7,7 +7,8 @@ import type { Enlace } from "@/lib/rutas";
 
 type Props = {
   enlaces: readonly Enlace[];
-  destacado: Enlace;
+  /** El botón del final de la lista; null cuando ese lugar lo ocupa el ingreso. */
+  destacado: Enlace | null;
   /** Link externo al panel; null si no está configurado. */
   ingreso: Enlace | null;
 };
@@ -17,15 +18,6 @@ const ID_MENU = "menu-principal";
 /** Las rutas del sitio son de un solo nivel: activo solo si coincide exacto (así un 404 no marca nada). */
 function esActivo(ruta: string, href: string) {
   return ruta === href;
-}
-
-function IconoIngreso() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 shrink-0 xl:hidden">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-    </svg>
-  );
 }
 
 /**
@@ -88,7 +80,7 @@ export default function MenuMobile({ enlaces, destacado, ingreso }: Props) {
       <button
         ref={boton}
         type="button"
-        className="btn btn-menu lg:hidden"
+        className={`btn btn-menu lg:hidden ${ingreso ? "max-[28rem]:gap-2 max-[28rem]:px-2.5" : ""}`}
         aria-expanded={abierto}
         aria-controls={ID_MENU}
         onClick={() => setAbierto((valor) => !valor)}
@@ -109,34 +101,36 @@ export default function MenuMobile({ enlaces, destacado, ingreso }: Props) {
                 href={enlace.href}
                 aria-current={activo ? "page" : undefined}
                 onClick={cerrar}
-                className="nav-enlace"
+                className={`nav-enlace${ingreso ? " lg:max-xl:px-1 lg:max-xl:after:inset-x-1" : ""}`}
               >
                 {enlace.label}
               </Link>
             </li>
           );
         })}
-        <li className="mt-4 lg:mt-0 lg:ml-3">
-          <Link
-            href={destacado.href}
-            aria-current={esActivo(ruta, destacado.href) ? "page" : undefined}
-            onClick={cerrar}
-            className="btn btn-primario w-full lg:w-auto"
-          >
-            {destacado.label}
-          </Link>
-        </li>
-        {ingreso && (
-          <li className="mt-2 lg:mt-0">
-            {/* <a> y no Link: es otra aplicación. Secundario: texto sin relleno, para no competir con Contacto. */}
-            {/* En la fila de escritorio no entran ícono y texto: hasta 1279 px queda el ícono; desde 1280, el texto. */}
-            <a href={ingreso.href} onClick={cerrar} title={ingreso.label} className="nav-enlace justify-center border-b-0 whitespace-nowrap lg:max-xl:min-w-11 xl:px-1">
-              <IconoIngreso />
-              <span className="lg:max-xl:sr-only">{ingreso.label}</span>
-            </a>
+        {destacado && (
+          <li className="mt-4 lg:mt-0 lg:ml-3">
+            <Link
+              href={destacado.href}
+              aria-current={esActivo(ruta, destacado.href) ? "page" : undefined}
+              onClick={cerrar}
+              className="btn btn-primario w-full lg:w-auto"
+            >
+              {destacado.label}
+            </Link>
           </li>
         )}
       </ul>
+      {/* Fuera de la lista: en el celular queda al lado de "Menú", sin abrirlo. <a> y no Link: es otra aplicación. */}
+      {ingreso && (
+        <a
+          href={ingreso.href}
+          onClick={cerrar}
+          className="btn btn-primario whitespace-nowrap max-[28rem]:px-2.5 lg:max-xl:px-3 xl:px-4.5"
+        >
+          {ingreso.label}
+        </a>
+      )}
     </>
   );
 }

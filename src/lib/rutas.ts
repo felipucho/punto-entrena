@@ -1,6 +1,6 @@
 export type Enlace = { href: string; label: string };
 
-/** Links de la nav principal, en orden. "Contacto" va aparte como botón destacado. */
+/** Links de la nav principal, en orden. "Contacto" va aparte: es el botón destacado mientras no haya ingreso al panel. */
 export const navegacion: readonly Enlace[] = [
   { href: "/planes", label: "Planes" },
   { href: "/horarios", label: "Horarios" },
