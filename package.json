@@ -10,8 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "pretest": "node scripts/generar-novedades.mjs",
-    "test": "vitest run",
-    "panel:usuario": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/panel-usuario.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

@@ -14,8 +14,8 @@ export const navegacion: readonly Enlace[] = [
 export const enlaceContacto: Enlace = { href: "/contacto", label: "Contacto" };
 
 /**
- * URL base del panel de socios y profes, que es otra aplicación en otro dominio (no confundir con /panel, el de este
- * sitio), sin barra final. Sale de NEXT_PUBLIC_PANEL_URL, que queda fija al compilar; null si no es http(s) válida.
+ * URL base del panel de socios y profes, que es otra aplicación en otro dominio,
+ * sin barra final. Sale de NEXT_PUBLIC_PANEL_URL, que queda fija al compilar; null si no es http(s) válida.
  */
 export function urlPanel(base: string | undefined = process.env.NEXT_PUBLIC_PANEL_URL): string | null {
   const url = URL.parse(base?.trim() ?? "");

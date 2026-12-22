@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  avisoEnCola,
   EXTENSIONES_FOTO,
   estaPublicada,
   formatearFecha,
@@ -116,20 +115,6 @@ describe("publicadas", () => {
   it("la programada aparece recién a las 10:00 de Argentina", () => {
     expect(publicadas(lista, Date.UTC(2026, 10, 20, 12, 59)).map((n) => n.titulo)).toEqual(["reciente", "pasada"]);
     expect(publicadas(lista, Date.UTC(2026, 10, 20, 13, 0)).map((n) => n.titulo)).toEqual(["programada", "reciente", "pasada"]);
-  });
-});
-
-describe("avisoEnCola", () => {
-  const ahora = Date.UTC(2026, 10, 16, 15, 0);
-
-  it("avisa día y hora de una novedad que todavía no llegó", () => {
-    expect(avisoEnCola("2026-11-20T10:00", ahora)).toBe("En cola: se publica el 20 de noviembre de 2026 a las 10:00.");
-  });
-
-  it("no avisa si ya está publicada, si falta la fecha o si es inválida", () => {
-    expect(avisoEnCola("2026-11-10T09:00", ahora)).toBeNull();
-    expect(avisoEnCola(null, ahora)).toBeNull();
-    expect(avisoEnCola("mañana", ahora)).toBeNull();
   });
 });
 

@@ -42,13 +42,6 @@ describe("ArticuloNovedad", () => {
     expect(html({ foto })).toContain('<figure class="w-full @lg:w-2/3');
   });
 
-  it("sinOptimizar dibuja <img> plano con la URL tal cual", () => {
-    const h = html({ foto: { src: "blob:http://x/1", ancho: 0, alto: 0 }, sinOptimizar: true });
-    expect(h).toContain('src="blob:http://x/1"');
-    expect(h).not.toContain("data-next");
-    expect(h).not.toContain('width="0"');
-  });
-
   it("separa parrafos en lineas en blanco (con espacios) y recorta", () => {
     const h = html({ texto: "Uno\n\n  Dos  \n \t \nTres\ncontinua" });
     expect(h.match(/<p /g)).toHaveLength(3);

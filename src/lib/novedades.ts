@@ -25,7 +25,7 @@ export function publicadas<T extends { fecha: string }>(lista: readonly T[], aho
  *
  * En producción lee src/data/novedades.generada.json (lo arma scripts/generar-novedades.mjs en el build, con el tamaño
  * de cada foto) y queda dentro de la función que regenera la página en Vercel. En desarrollo lee content/novedades/
- * en el momento, así lo que se guarda en el panel local aparece al recargar.
+ * en el momento, así lo que se edita aparece al recargar.
  */
 export async function novedades(ahora: number = Date.now()): Promise<Novedad[]> {
   const delPanel = await novedadesDelPanel();

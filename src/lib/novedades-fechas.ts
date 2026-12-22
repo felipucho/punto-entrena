@@ -36,9 +36,3 @@ export function formatearFecha(fecha: string): string {
   const [anio, mes, dia] = fecha.slice(0, 10).split("-").map(Number);
   return fechaLarga.format(new Date(Date.UTC(anio, mes - 1, dia)));
 }
-
-/** Lo que avisa el panel de una novedad que todavía no llegó a su hora, o null si ya está publicada (o la fecha no es válida). */
-export function avisoEnCola(fecha: string | null, ahora: number): string | null {
-  if (fecha === null || Number.isNaN(instanteDePublicacion(fecha)) || estaPublicada(fecha, ahora)) return null;
-  return `En cola: se publica el ${formatearFecha(fecha)} a las ${fecha.slice(11, 16)}.`;
-}

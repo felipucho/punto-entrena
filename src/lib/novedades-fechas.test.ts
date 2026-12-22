@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avisoEnCola, estaPublicada, fechaArgentina, formatearFecha, instanteDePublicacion } from "./novedades-fechas";
+import { estaPublicada, fechaArgentina, formatearFecha, instanteDePublicacion } from "./novedades-fechas";
 
 describe("novedades-fechas: bordes", () => {
   it.each(["2026-13-01T10:00", "2026-00-10T10:00", "2026-01-32T10:00", "2026-02-30T10:00", "2026-11-20T24:00", "2026-11-20T10:60"])(
@@ -9,9 +9,8 @@ describe("novedades-fechas: bordes", () => {
     },
   );
 
-  it("una fecha invalida nunca esta publicada ni da aviso de cola", () => {
+  it("una fecha invalida nunca esta publicada", () => {
     expect(estaPublicada("2026-13-01T10:00", Number.MAX_SAFE_INTEGER)).toBe(false);
-    expect(avisoEnCola("2026-13-01T10:00", 0)).toBeNull();
   });
 
   it.each(["", "2026-11-20", "2026-11-20 10:00", "2026-11-20T10:00:00", "2026-11-20T10:00Z", " 2026-11-20T10:00", "2026-1-2T1:00"])(
@@ -39,16 +38,6 @@ describe("novedades-fechas: bordes", () => {
     expect(estaPublicada("2026-11-20T10:00", t)).toBe(true);
     expect(estaPublicada("2026-11-20T10:00", t - 1)).toBe(false);
     expect(estaPublicada("2026-11-20T10:00", t + 1)).toBe(true);
-  });
-
-  it("avisoEnCola: en el instante exacto es null; un ms antes avisa", () => {
-    const t = instanteDePublicacion("2026-11-20T10:00");
-    expect(avisoEnCola("2026-11-20T10:00", t)).toBeNull();
-    expect(avisoEnCola("2026-11-20T10:00", t - 1)).toBe("En cola: se publica el 20 de noviembre de 2026 a las 10:00.");
-  });
-
-  it("avisoEnCola con null", () => {
-    expect(avisoEnCola(null, 0)).toBeNull();
   });
 
   it("fechaArgentina cruza el dia hacia atras y es inversa de instanteDePublicacion", () => {
