@@ -69,7 +69,8 @@ export function almacenGitHub(token: string, fetchFn?: typeof fetch): Almacen {
  * cambio `{ sha }` (deshacer) tiene de dónde volver. Solo para probar en `next dev`.
  */
 export function almacenDisco(raiz: string = process.cwd()): Almacen {
-  const abs = (ruta: string) => path.join(raiz, ...ruta.split("/"));
+  // Disco es solo para `next dev`: sin la marca, Turbopack rastrea el proyecto entero en la función de /panel.
+  const abs = (ruta: string) => path.join(/*turbopackIgnore: true*/ raiz, ...ruta.split("/"));
   const copia = (sha: string) => path.join(raiz, ".panel-versiones", sha);
   async function guardarCopia(contenido: string | Uint8Array): Promise<string> {
     const sha = shaGit(contenido);
