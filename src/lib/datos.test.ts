@@ -122,3 +122,23 @@ describe("novedades del panel", () => {
     expect(await novedadesDelPanel()).toBeNull();
   });
 });
+
+describe("con la página ya publicada", () => {
+  beforeEach(() => vi.stubEnv("NODE_ENV", "production"));
+
+  it.each([
+    ...FALLAS,
+    ["panel caído", () => { throw new TypeError("fetch failed"); }],
+  ] as [string, () => Response][])("con %s propaga el error para conservar la última buena", async (_caso, respuesta) => {
+    responder(respuesta);
+    await expect(tarifas()).rejects.toThrow("[panel] /api/publico/precios");
+    await expect(novedadesDelPanel()).rejects.toThrow("[panel] /api/publico/novedades");
+  });
+
+  it("al compilar usa content/", async () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    responder(() => json({}, 503));
+    expect(await preciosVigentes()).toEqual(locales);
+    expect(await novedadesDelPanel()).toBeNull();
+  });
+});
