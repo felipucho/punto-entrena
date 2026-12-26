@@ -1,7 +1,30 @@
 import type { NextConfig } from "next";
 
-/** Headers de seguridad básicos para todas las rutas. HSTS lo agrega Vercel. */
+const enDesarrollo = process.env.NODE_ENV === "development";
+
+/**
+ * De dónde puede cargar cosas el sitio. script-src lleva 'unsafe-inline' porque las páginas son estáticas: un nonce
+ * obligaría a generarlas en cada pedido. Igual corta scripts, conexiones e iframes de otros sitios. El único iframe
+ * es el mapa de /contacto. En desarrollo, React usa eval y Vercel Analytics baja su versión de depuración.
+ */
+const csp = (marcos: "'self'" | "'none'") =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    `connect-src 'self'${enDesarrollo ? " ws:" : ""}`,
+    "frame-src https://www.google.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors ${marcos}`,
+  ].join("; ");
+
+/** Headers de seguridad para todas las rutas. HSTS lo agrega Vercel. */
 const headersDeSeguridad = [
+  { key: "Content-Security-Policy", value: csp("'self'") },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -56,8 +79,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          // Sin script-src: los scripts inline de Next pedirían nonce. Esto corta clickjacking, <base> y forms a otro sitio.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+          // Pisa la del sitio: el panel no se puede mostrar dentro de ningún iframe.
+          { key: "Content-Security-Policy", value: csp("'none'") },
         ],
       },
     ];

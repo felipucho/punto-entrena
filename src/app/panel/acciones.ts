@@ -137,7 +137,7 @@ export async function deshacerAccion(id: number): Promise<Respuesta> {
 
   const que = queSeDeshizo(cambio.accion, cambio.detalle);
   try {
-    const nombre = quien.nombre.replace(/s+/g, " ").trim();
+    const nombre = quien.nombre.replace(/\s+/g, " ").trim();
     await deshacerHuella(almacen, cambio.huella, `Panel (${nombre}): deshacer ${que}`);
   } catch (error) {
     await soltarDeshacer(id);

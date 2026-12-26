@@ -60,6 +60,12 @@ export async function insertar(tabla: string, filas: object | object[]): Promise
   await pedir("POST", tabla, {}, { cuerpo: filas, prefer: "return=minimal" });
 }
 
+/** POST de una fila. Devuelve el id que le puso la base. */
+export async function insertarConId(tabla: string, fila: object): Promise<number> {
+  const [creada] = (await (await pedir("POST", tabla, { select: "id" }, { cuerpo: fila, prefer: "return=representation" })).json()) as { id: number }[];
+  return creada.id;
+}
+
 /** PATCH de las filas que cumplan los filtros (obligatorios, como en borrar). Devuelve cuántas cambió. */
 export async function actualizar(tabla: string, filtros: Consulta, valores: object): Promise<number> {
   if (Object.keys(filtros).length === 0) throw new Error("actualizar sin filtros");
